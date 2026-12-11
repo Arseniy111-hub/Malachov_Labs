@@ -79,7 +79,7 @@ fun main() {
     File(out, "result.txt").writeText(report, Charsets.UTF_8)
     print(report)
     for (file in figures) println(file.absolutePath)
-    showPlots(contours, progress, regressionPlot)
+    Plots.showPlots(contours, progress, regressionPlot)
 }
 
 private fun State.describe() =
