@@ -38,9 +38,10 @@ fun main() {
     out.mkdirs()
     runs.forEachIndexed { i, run -> writeHistory(File(out, "run_${i + 1}.csv"), run) }
     writeHistory(File(out, "sse.csv"), fit)
-    Plots.contours(File(out, "figure_1.png"), f, runs)
-    Plots.progress(File(out, "figure_2.png"), runs)
-    Plots.regression(File(out, "figure_3.png"), sse, fit.last.point)
+    val figures = (1..3).map { File(out, "figure_$it.png") }
+    val contours = Plots.contours(figures[0], f, runs)
+    val progress = Plots.progress(figures[1], runs)
+    val regressionPlot = Plots.regression(figures[2], sse, fit.last.point)
 
     val report = buildString {
         appendLine("Практическая работа № 4. Численные методы безусловной оптимизации")
@@ -77,6 +78,8 @@ fun main() {
     }
     File(out, "result.txt").writeText(report, Charsets.UTF_8)
     print(report)
+    for (file in figures) println(file.absolutePath)
+    showPlots(contours, progress, regressionPlot)
 }
 
 private fun State.describe() =

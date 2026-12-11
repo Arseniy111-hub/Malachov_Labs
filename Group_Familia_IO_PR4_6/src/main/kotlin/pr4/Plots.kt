@@ -92,7 +92,7 @@ object Plots {
         legend(g, 670, if (beta.x >= 0) 525 else 175, listOf(orange to "Наблюдения", blue to "Подобранная прямая"))
     }
 
-    private fun draw(file: File, width: Int, height: Int, paint: (Graphics2D) -> Unit) {
+    private fun draw(file: File, width: Int, height: Int, paint: (Graphics2D) -> Unit): BufferedImage {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         val g = image.createGraphics()
         try {
@@ -106,6 +106,7 @@ object Plots {
             g.dispose()
         }
         check(ImageIO.write(image, "png", file))
+        return image
     }
 
     private fun title(g: Graphics2D, label: String) {
