@@ -49,10 +49,10 @@ fun main() {
     val histories = uppers.map { descent(m, it) }
     val initial = histories.first()
     report.line("Старт x = ${pair(initial.first().x)}, шаг α = ${fmt(STEP)}")
-    report.table(listOf("Шаг", "Текущая x", "Градиент", "Пробная y", "Проекция", "f после шага"),
-        initial.dropLast(1).take(2).map { s ->
-            listOf((s.number + 1).toString(), pair(s.x), pair(m.gradient(s.x)), pair(s.trial), pair(s.next),
-                fmt(m.value(s.next)))
+    report.table(listOf("Шаг", "Текущая x", "Градиент", "Пробная y", "Проекция", "f после шага", "||G|| после шага"),
+        initial.zipWithNext().map { (before, after) ->
+            listOf(after.number.toString(), pair(before.x), pair(m.gradient(before.x)), pair(before.trial),
+                pair(after.x), fmt(after.value), fmt(after.residual))
         })
     val last = initial.last()
     val exact = project(m.target, initialUpper)
