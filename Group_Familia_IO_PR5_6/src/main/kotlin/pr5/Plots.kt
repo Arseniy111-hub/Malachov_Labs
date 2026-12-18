@@ -3,13 +3,21 @@ package pr5
 import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Font
+import java.awt.Graphics
+import java.awt.Graphics2D
+import java.awt.GraphicsEnvironment
 import java.awt.RenderingHints
 import java.awt.geom.Ellipse2D
 import java.awt.geom.Line2D
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
+import javax.swing.JFrame
+import javax.swing.JPanel
+import javax.swing.JTabbedPane
+import javax.swing.SwingUtilities
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 fun drawFigures(m: Model, optimum: Point, upper: Point, history: List<Step>, out: File) {
@@ -21,7 +29,7 @@ fun drawFigures(m: Model, optimum: Point, upper: Point, history: List<Step>, out
     val scale = 520.0 / edge
     fun px(x: Double) = 80 + x * scale
     fun py(y: Double) = 560 - y * scale
-    for (figure in 1..2) {
+    val images = (1..2).map { figure ->
         val img = BufferedImage(960, 630, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -87,6 +95,39 @@ fun drawFigures(m: Model, optimum: Point, upper: Point, history: List<Step>, out
             g.drawString(item.second,642,100+i*43)
         }
         g.dispose()
-        ImageIO.write(img,"png",File(out,"figure_$figure.png"))
+        check(ImageIO.write(img, "png", File(out, "figure_$figure.png")))
+        img
+    }
+    if (GraphicsEnvironment.isHeadless()) return
+
+    SwingUtilities.invokeLater {
+        val tabs = JTabbedPane()
+        tabs.addTab("Модель E", FigurePanel(images[0]))
+        tabs.addTab("Модель R", FigurePanel(images[1]))
+
+        val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+        val window = JFrame("ЛР 5 — Оптимизация с ограничениями")
+        window.defaultCloseOperation = JFrame.DISPOSE_ON_CLOSE
+        window.contentPane = tabs
+        window.setSize(minOf(1050, screen.width * 9 / 10), minOf(760, screen.height * 9 / 10))
+        window.setLocationRelativeTo(null)
+        window.isVisible = true
+        window.toFront()
+    }
+}
+
+private class FigurePanel(private val image: BufferedImage) : JPanel() {
+    init {
+        background = Color.WHITE
+    }
+
+    override fun paintComponent(g: Graphics) {
+        super.paintComponent(g)
+        val scale = minOf(width.toDouble() / image.width, height.toDouble() / image.height)
+        val imageWidth = (image.width * scale).roundToInt()
+        val imageHeight = (image.height * scale).roundToInt()
+        val graphics = g as Graphics2D
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+        graphics.drawImage(image, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight, null)
     }
 }
